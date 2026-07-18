@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abbott Trade Excellence — Pakistan | NuStream BI Demo</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg:#0f1216; --panel:#171b21; --panel2:#1c2129; --card:#20262f; --line:#2a313c;
+  --txt:#e8edf2; --muted:#8b97a6; --sky:#38BDF8; --abbott:#00A3E0; --abbott2:#0a4d8c;
+  --green:#4ade80; --red:#f87171; --amber:#fbbf24; --violet:#a78bfa; --teal:#2dd4bf;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;font-size:14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 26px;background:linear-gradient(90deg,#12161c,#171b21);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.brand-left{display:flex;align-items:center;gap:14px}
+.ns-logo{display:flex;align-items:center;gap:9px}
+.ns-word{font-weight:700;font-size:20px;letter-spacing:.2px;color:#fff}
+.ns-word span{color:var(--sky)}
+.divider{width:1px;height:30px;background:var(--line)}
+.proj-title{font-size:13px;color:var(--muted);line-height:1.25}
+.proj-title b{color:var(--txt);font-size:15px;display:block;font-weight:600}
+.brand-right{display:flex;align-items:center;gap:16px}
+.abbott-logo{font-family:'Georgia','Times New Roman',serif;font-size:26px;font-weight:700;font-style:italic;color:var(--abbott);letter-spacing:-.5px}
+.env-pill{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 11px}
+.tabs{display:flex;gap:2px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:60px;z-index:40}
+.tab{padding:13px 16px;color:var(--muted);cursor:pointer;font-size:13.5px;font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s}
+.tab:hover{color:var(--txt)}
+.tab.active{color:var(--sky);border-bottom-color:var(--sky)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;padding:14px 26px;background:var(--panel2);border-bottom:1px solid var(--line);align-items:center}
+.filter{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 11px;font-size:12.5px}
+.filter label{color:var(--muted);font-weight:600}
+.filter select{background:transparent;border:none;color:var(--txt);font-size:12.5px;outline:none;cursor:pointer}
+.filter select option{background:var(--panel)}
+.reset{margin-left:auto;color:var(--sky);cursor:pointer;font-size:12.5px;font-weight:600}
+.wrap{padding:22px 26px;max-width:1600px;margin:0 auto}
+.page{display:none}
+.page.active{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:16px}
+.page-head h2{font-size:20px;font-weight:600}
+.page-head p{color:var(--muted);font-size:13px;margin-top:3px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sky)}
+.kpi.a::before{background:var(--abbott)} .kpi.g::before{background:var(--green)} .kpi.r::before{background:var(--red)} .kpi.v::before{background:var(--violet)} .kpi.t::before{background:var(--teal)} .kpi.am::before{background:var(--amber)}
+.kpi .lbl{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kpi .val{font-size:30px;font-weight:700;margin-top:8px;line-height:1}
+.kpi .sub{font-size:12px;margin-top:7px;color:var(--muted)}
+.kpi .sub .up{color:var(--green);font-weight:600} .kpi .sub .down{color:var(--red);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px 18px}
+.panel h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.panel .psub{font-size:11.5px;color:var(--muted);margin-bottom:14px}
+.chart-box{position:relative;height:280px}
+.chart-box.sm{height:230px}
+.chart-box.lg{height:340px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--sky);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);font-size:11.5px;text-transform:uppercase;letter-spacing:.3px}
+td{padding:9px 10px;border-bottom:1px solid #232932;color:var(--txt)}
+tr:hover td{background:#1b2029}
+.bar-cell{background:linear-gradient(90deg,var(--abbott) var(--w),transparent var(--w));border-radius:4px;padding-left:8px!important}
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600}
+.tag.ok{background:rgba(74,222,128,.15);color:var(--green)} .tag.warn{background:rgba(251,191,36,.15);color:var(--amber)} .tag.bad{background:rgba(248,113,113,.15);color:var(--red)}
+.formula{background:var(--panel2);border:1px dashed var(--line);border-radius:9px;padding:13px 16px;font-size:13px;color:var(--muted)}
+.formula b{color:var(--sky)}
+.two{grid-template-columns:1fr 1fr}
+.three{grid-template-columns:1fr 1fr 1fr}
+.c2{grid-column:span 2}
+@media(max-width:900px){.two,.three{grid-template-columns:1fr}.c2{grid-column:auto}}
+.footer{padding:20px 26px;color:var(--muted);font-size:11.5px;text-align:center;border-top:1px solid var(--line);margin-top:10px}
+.gauge-wrap{display:flex;align-items:center;justify-content:center;flex-direction:column}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand-left">
+    <div class="ns-logo">
+      <svg width="30" height="26" viewBox="0 0 18 28"><rect y="10" width="4" height="8" rx="2" fill="#38BDF8"/><rect x="6" y="2" width="4" height="24" rx="2" fill="#38BDF8"/><rect x="12" y="6" width="4" height="16" rx="2" fill="#38BDF8"/></svg>
+      <div class="ns-word">Nu<span>Stream</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="proj-title"><b>Trade Excellence Project — Pakistan</b>Field KPI &amp; Execution Ecosystem · Demo BI Dashboard</div>
+  </div>
+  <div class="brand-right">
+    <span class="env-pill">● Synthetic demo data · FY2026</span>
+    <div class="divider"></div>
+    <div class="abbott-logo">Abbott</div>
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="filters">
+  <div class="filter"><label>Province</label><select id="fProvince"></select></div>
+  <div class="filter"><label>City</label><select id="fCity"></select></div>
+  <div class="filter"><label>Distributor</label><select id="fDist"></select></div>
+  <div class="filter"><label>Channel</label><select id="fChannel"></select></div>
+  <div class="filter"><label>Month</label><select id="fMonth"></select></div>
+  <span class="reset" id="reset">↻ Reset filters</span>
+</div>
+
+<div class="wrap" id="pages"></div>
+
+<div class="footer">
+  NuStream Retail Intelligence · Prepared for Abbott Nutrition Pakistan · All figures are synthetic and for demonstration purposes only.
+</div>
+
+<script>
+/* ============ SYNTHETIC DATA MODEL ============ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mulberry32(20260718);
+const R=(a,b)=>Math.round(a+(b-a)*rnd());
+const Rf=(a,b,d=1)=>+(a+(b-a)*rnd()).toFixed(d);
+const pick=a=>a[Math.floor(rnd()*a.length)];
+
+const PROV={
+ "Punjab":["Lahore","Faisalabad","Multan","Rawalpindi","Gujranwala"],
+ "Sindh":["Karachi","Hyderabad","Sukkur"],
+ "KPK":["Peshawar","Abbottabad","Mardan"],
+ "Islamabad":["Islamabad"],
+ "Balochistan":["Quetta"]
+};
+const PROVINCES=Object.keys(PROV);
+const DISTRIBUTORS=["Muller & Phipps","Premier Distribution","Abudawood","IBL Health","Salman Traders"];
+const CHANNELS=["Pharmacy","Modern Trade","Wholesale","General Trade"];
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul"];
+const ABBOTT_SKUS=["Ensure Vanilla 400g","Ensure Chocolate 900g","PediaSure Vanilla 400g","PediaSure Choc 900g","Similac Gold-1 400g","Similac Gold-2 800g","Glucerna Vanilla 400g","Glucerna Wheat 850g"];
+const ABBOTT_BRANDS=["Ensure","PediaSure","Similac","Glucerna"];
+const COMPETITORS=["Nestlé (NAN/Nido)","Friso","Enfagrow","Nutricia"];
+const REPNAMES=["Ali Raza","Bilal Ahmed","Usman Khan","Hamza Sheikh","Faizan Malik","Zeeshan Iqbal","Kashif Nadeem","Adnan Yousuf","Saad Mehmood","Waqar Hussain","Danish Ali","Rehan Farooq"];
+
+// build outlet/rep universe
+const REPS=REPNAMES.map((n,i)=>{
+  const prov=pick(PROVINCES);const city=pick(PROV[prov]);
+  const visits=R(380,640), planned=R(500,620), completed=Math.min(planned,visits);
+  const eff=Rf(42,68), cft=Rf(18,34), pen=Rf(70,92), gps=Rf(88,100);
+  const goal=R(2600,4200)*1000, sales=Math.round(goal*Rf(0.82,1.12,2));
+  return{name:n,code:"DMR"+String(i+1).padStart(3,"0"),prov,city,dist:pick(DISTRIBUTORS),
+    visits,planned,completed,inplan:Rf(78,96),eff,cft,pen,gps,
+    sku:Rf(1.8,3.1),merch:Rf(80,98),goal,sales,
+    daily:Rf(19,27),images:R(1400,3600)};
+});
+
+// province aggregates
+const provAgg=PROVINCES.map(p=>{
+  const rs=REPS.filter(r=>r.prov===p);
+  const n=rs.length||1;
+  const universe=R(1600,4200),covered=Math.round(universe*Rf(.82,.94,2));
+  return{prov:p,universe,covered,ordering:Math.round(covered*Rf(.80,.9,2)),
+    visits:rs.reduce((a,b)=>a+b.visits,R(400,900)),
+    eff:+(rs.reduce((a,b)=>a+b.eff,0)/n).toFixed(1)||Rf(45,62),
+    cft:+(rs.reduce((a,b)=>a+b.cft,0)/n).toFixed(1)||Rf(20,30),
+    tiers:{"A+":R(120,260),"A":R(300,520),"B":R(400,700),"C":R(500,900)},
+    inplan:R(1200,2600),outplan:R(120,420)};
+});
+
+// monthly trend
+const monthly=MONTHS.map((m,i)=>{
+  const base=1+i*0.04;
+  return{m,visits:Math.round(R(9800,12600)*base),eff:Rf(46,60),
+    planned:Math.round(R(11000,13000)),actual:Math.round(R(9500,12200)*base),
+    cft:Rf(22,30),vpo:Math.round(R(3200,4200)*base),oos:Rf(9,18)};
+});
+
+// competition share of shelf
+const brandSOS=[
+  {b:"Ensure (Abbott)",v:0}, {b:"PediaSure (Abbott)",v:0},
+  {b:COMPETITORS[0],v:0},{b:COMPETITORS[1],v:0},{b:COMPETITORS[2],v:0},{b:"Similac (Abbott)",v:0},{b:COMPETITORS[3],v:0},{b:"Glucerna (Abbott)",v:0}
+];
+let sosVals=[24.6,15.3,18.7,9.4,8.1,10.2,7.9,5.8];
+brandSOS.forEach((x,i)=>x.v=sosVals[i]);
+brandSOS.sort((a,b)=>b.v-a.v);
+
+const skuSOS=ABBOTT_SKUS.slice(0,6).map((s,i)=>({s,brand:s.split(" ")[0],v:Rf(4,17)})).sort((a,b)=>b.v-a.v);
+const topOOS=REPS.map(r=>({acc:r.city+" – "+pick(["MediCare Pharmacy","Al-Shifa Store","City Chemist","HealthPlus","Care Mart","Wellness Point"]),v:Rf(21,52)})).sort((a,b)=>b.v-a.v).slice(0,10);
+
+const skuPerBrand=ABBOTT_BRANDS.map(b=>({b,v:Rf(1.9,3.2),vpo:R(2600,4400)}));
+const prodMix=ABBOTT_BRANDS.map(b=>({b,v:R(18,34)}));
+
+const state={prov:"All",city:"All",dist:"All",channel:"All",month:"All"};
+const charts={};
+let cmpOSA=83; // competition avg OSA, set in render()
+function killCharts(){Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});}
+
+/* filter helpers (province-reactive) */
+function fReps(){return REPS.filter(r=>(state.prov==="All"||r.prov===state.prov)&&(state.city==="All"||r.city===state.city)&&(state.dist==="All"||r.dist===state.dist));}
+function fProv(){return provAgg.filter(p=>state.prov==="All"||p.prov===state.prov);}
+const scale=()=>{ // scale factor when a province is selected
+  if(state.prov==="All")return 1; return 0.19+ (PROVINCES.indexOf(state.prov)*0.02);
+};
+
+/* ============ TAB DEFINITIONS ============ */
+const TABS=[
+ {id:"overview",name:"Field Execution Overview"},
+ {id:"planning",name:"Structured Visit Planning"},
+ {id:"gps",name:"GPS & Customer Facing Time"},
+ {id:"calls",name:"Effective Call KPIs"},
+ {id:"coverage",name:"Coverage & Penetration"},
+ {id:"competition",name:"Competition Analysis"},
+ {id:"vpo",name:"SKU & Value Per Order"},
+ {id:"stock",name:"Stock, Inventory & Merchandising"},
+ {id:"scorecard",name:"Rep Scorecards & Targets"}
+];
+
+/* ============ RENDERERS ============ */
+const CO={sky:'#38BDF8',ab:'#00A3E0',green:'#4ade80',red:'#f87171',amber:'#fbbf24',violet:'#a78bfa',teal:'#2dd4bf',grid:'#2a313c',muted:'#8b97a6'};
+Chart.defaults.color=CO.muted;Chart.defaults.font.family="Segoe UI, system-ui, sans-serif";Chart.defaults.font.size=11.5;
+const gridOpt={grid:{color:CO.grid,drawBorder:false},ticks:{color:CO.muted}};
+const noLeg={legend:{display:false}};
+function kpi(cls,lbl,val,sub){return `<div class="kpi ${cls}"><div class="lbl">${lbl}</div><div class="val">${val}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>`;}
+function money(n){return "₨"+(n/1000000).toFixed(2)+"M";}
+
+function gauge(id,value,max,color,label){
+  charts[id]=new Chart(document.getElementById(id),{type:'doughnut',
+    data:{datasets:[{data:[value,max-value],backgroundColor:[color,'#2a313c'],borderWidth:0,circumference:270,rotation:225}]},
+    options:{cutout:'75%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+}
+
+function render(){
+  killCharts();
+  const s=scale();
+  const reps=fReps(), pv=fProv();
+  const totVisits=Math.round(monthly.reduce((a,b)=>a+b.visits,0)*(state.prov==="All"?1:s));
+  const effRate=+(reps.reduce((a,b)=>a+b.eff,0)/(reps.length||1)).toFixed(1);
+  const universe=pv.reduce((a,b)=>a+b.universe,0), covered=pv.reduce((a,b)=>a+b.covered,0), ordering=pv.reduce((a,b)=>a+b.ordering,0);
+  const cov=+(covered/universe*100).toFixed(1), pen=+(ordering/covered*100).toFixed(1);
+  const cft=+(reps.reduce((a,b)=>a+b.cft,0)/(reps.length||1)).toFixed(1);
+  const gps=+(reps.reduce((a,b)=>a+b.gps,0)/(reps.length||1)).toFixed(1);
+  const P=document.getElementById("pages");
+
+  /* ---- OVERVIEW ---- */
+  let h=`<div class="page active" data-p="overview">
+    <div class="page-head"><h2>Field Execution Overview</h2><p>Linking field effort directly to sales output — visits, effective calls, coverage and reach across the ${state.prov==="All"?"national":state.prov} market.</p></div>
+    <div class="grid kpis">
+     ${kpi('a','Total Visits',totVisits.toLocaleString(),'<span class="up">▲ 34%</span> vs prev. period')}
+     ${kpi('g','Effective Calls',Math.round(totVisits*effRate/100).toLocaleString(),'Effective Call Rate '+effRate+'%')}
+     ${kpi('','Numeric Coverage',cov+'%','Target ≥ 90%')}
+     ${kpi('v','Outlet Penetration',pen+'%','Ordering ÷ Covered')}
+     ${kpi('t','Field Reps',reps.length,'Active DMRs')}
+     ${kpi('am','Ordering Outlets',ordering.toLocaleString(),'of '+covered.toLocaleString()+' covered')}
+    </div>
+    <div class="grid two">
+      <div class="panel c2"><h3>Visits vs Effective Calls — FY2026 Trend</h3><div class="psub">Monthly field activity and effective-call conversion</div><div class="chart-box"><canvas id="ovTrend"></canvas></div></div>
+    </div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="panel"><h3>Visits by Province</h3><div class="psub">Distribution of field effort</div><div class="chart-box sm"><canvas id="ovProv"></canvas></div></div>
+      <div class="panel"><h3>Outlet Tier Mix (MCL)</h3><div class="psub">Master Coverage List by strategic value</div><div class="chart-box sm"><canvas id="ovTier"></canvas></div></div>
+    </div></div>`;
+
+  /* ---- PLANNING ---- */
+  const tierTot={"A+":0,"A":0,"B":0,"C":0};pv.forEach(p=>Object.keys(tierTot).forEach(k=>tierTot[k]+=p.tiers[k]));
+  const mcl=Object.values(tierTot).reduce((a,b)=>a+b,0);
+  const inplan=pv.reduce((a,b)=>a+b.inplan,0),outplan=pv.reduce((a,b)=>a+b.outplan,0);
+  h+=`<div class="page" data-p="planning">
+    <div class="page-head"><h2>Structured Outlet Visit Planning</h2><p>Segment outlets into A+, A, B and C tiers with mandatory visit frequency — focus effort on strategic high-value stores.</p></div>
+    <div class="grid kpis">
+     ${kpi('a','Total MCL Outlets',mcl.toLocaleString(),'Master Coverage List')}
+     ${kpi('','A+ / A Strategic',(tierTot["A+"]+tierTot["A"]).toLocaleString(),((tierTot["A+"]+tierTot["A"])/mcl*100).toFixed(0)+'% of universe')}
+     ${kpi('g','In-Plan Compliance',(inplan/(inplan+outplan)*100).toFixed(1)+'%','Target ≥ 90%')}
+     ${kpi('v','Journey Plan Adherence',(+(reps.reduce((a,b)=>a+b.inplan,0)/(reps.length||1)).toFixed(1))+'%','Rep-level average')}
+     ${kpi('am','Out-of-Plan Visits',outplan.toLocaleString(),'Monitored for re-focus')}
+    </div>
+    <div class="grid two">
+      <div class="panel"><h3>Outlets by Segment</h3><div class="psub">A+ (Platinum) → C — tier defines mandatory visit frequency</div><div class="chart-box sm"><canvas id="plTier"></canvas></div></div>
+      <div class="panel"><h3>In-Plan vs Out-of-Plan by Province</h3><div class="psub">Discipline of journey-plan execution</div><div class="chart-box sm"><canvas id="plInplan"></canvas></div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><h3>Visit Frequency Standard by Tier</h3><div class="psub">Pre-defined coverage cadence (Vietnam benchmark model)</div>
+      <table><thead><tr><th>Tier</th><th>Segment</th><th>Outlets</th><th>Visits / Month</th><th>Priority</th></tr></thead><tbody>
+      <tr><td><b>A+</b></td><td>Platinum</td><td>${tierTot["A+"].toLocaleString()}</td><td>8×</td><td><span class="tag ok">Highest</span></td></tr>
+      <tr><td><b>A</b></td><td>Gold</td><td>${tierTot["A"].toLocaleString()}</td><td>4×</td><td><span class="tag ok">High</span></td></tr>
+      <tr><td><b>B</b></td><td>Silver</td><td>${tierTot["B"].toLocaleString()}</td><td>2×</td><td><span class="tag warn">Medium</span></td></tr>
+      <tr><td><b>C</b></td><td>Bronze</td><td>${tierTot["C"].toLocaleString()}</td><td>1×</td><td><span class="tag warn">Maintain</span></td></tr>
+      </tbody></table></div></div>`;
+
+  /* ---- GPS ---- */
+  h+=`<div class="page" data-p="gps">
+    <div class="page-head"><h2>GPS-Based Monitoring & Customer Facing Time</h2><p>Mandatory GPS check-in/out with photo verification. Actual Customer Facing Time (CFT) measured against category benchmarks.</p></div>
+    <div class="grid kpis">
+     ${kpi('g','GPS Compliance',gps+'%','Target 100%')}
+     ${kpi('a','Avg Customer Facing Time',cft+' min','Per productive call')}
+     ${kpi('','Selfie / Photo Verified',Rf(91,99)+'%','Check-in evidence')}
+     ${kpi('v','Key-Outlet CFT',Rf(34,42)+' min','Benchmark ≈ 40 min')}
+     ${kpi('am','Small-Outlet CFT',Rf(11,17)+' min','Benchmark ≈ 15 min')}
+    </div>
+    <div class="grid two">
+      <div class="panel"><h3>Avg CFT by Outlet Type vs Benchmark</h3><div class="psub">Moving focus from number of visits to quality of visits</div><div class="chart-box sm"><canvas id="gpsCft"></canvas></div></div>
+      <div class="panel"><h3>GPS Check-in Compliance</h3><div class="psub">% of visits with valid geo-tag</div><div class="chart-box sm gauge-wrap"><canvas id="gpsGauge"></canvas><div style="margin-top:-150px;font-size:30px;font-weight:700;position:relative;z-index:2">${gps}%</div><div style="margin-top:110px;color:var(--muted);font-size:12px">Target 100%</div></div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><h3>Customer Facing Time — Monthly Trend</h3><div class="psub">Average productive minutes per call</div><div class="chart-box sm"><canvas id="gpsTrend"></canvas></div></div>
+    </div>`;
+
+  /* ---- CALLS ---- */
+  const avgDaily=+(reps.reduce((a,b)=>a+b.daily,0)/(reps.length||1)).toFixed(1);
+  h+=`<div class="page" data-p="calls">
+    <div class="page-head"><h2>Effective Call KPIs</h2><p>Standardising daily output. Effective Calls = visits that generate an order. Target rate ≥ 50%.</p></div>
+    <div class="grid kpis">
+     ${kpi('a','Avg Daily Calls',avgDaily,'Target 25 / day')}
+     ${kpi('g','Effective Call Rate',effRate+'%','Target ≥ 50%')}
+     ${kpi('','Total Calls',totVisits.toLocaleString(),'Planned & actual')}
+     ${kpi('v','Effective Calls',Math.round(totVisits*effRate/100).toLocaleString(),'Orders generated')}
+    </div>
+    <div class="grid two">
+      <div class="panel"><h3>Planned vs Actual Calls</h3><div class="psub">Discipline of daily field output</div><div class="chart-box sm"><canvas id="clPvA"></canvas></div></div>
+      <div class="panel"><h3>Effective Call Rate</h3><div class="psub">Conversion of visits into orders</div><div class="chart-box sm gauge-wrap"><canvas id="clGauge"></canvas><div style="margin-top:-150px;font-size:30px;font-weight:700;position:relative;z-index:2">${effRate}%</div><div style="margin-top:110px;color:var(--muted);font-size:12px">Target ≥ 50%</div></div></div>
+    </div></div>`;
+
+  /* ---- COVERAGE ---- */
+  h+=`<div class="page" data-p="coverage">
+    <div class="page-head"><h2>Outlet Coverage & Penetration</h2><p>Highlighting activation gaps instantly. Numeric penetration = ordering outlets ÷ covered outlets.</p></div>
+    <div class="grid kpis">
+     ${kpi('','Total Universe',universe.toLocaleString(),'All identified outlets')}
+     ${kpi('a','Covered Outlets',covered.toLocaleString(),'Numeric coverage '+cov+'%')}
+     ${kpi('g','Ordering Outlets',ordering.toLocaleString(),'Active buyers')}
+     ${kpi('v','Numeric Penetration',pen+'%','Target ≥ 80%')}
+    </div>
+    <div class="grid two">
+      <div class="panel"><h3>Coverage Funnel</h3><div class="psub">Universe → Covered → Ordering</div><div class="chart-box sm"><canvas id="covFunnel"></canvas></div></div>
+      <div class="panel"><h3>Penetration by Province</h3><div class="psub">Ordering vs covered outlets</div><div class="chart-box sm"><canvas id="covProv"></canvas></div></div>
+    </div>
+    <div class="formula" style="margin-top:16px"><b>Penetration Formula</b> &nbsp;·&nbsp; MCL (${covered.toLocaleString()}) ÷ Ordering (${ordering.toLocaleString()}) = <b>${pen}%</b> numeric penetration &nbsp;|&nbsp; Numeric coverage = Covered ÷ Universe = <b>${cov}%</b></div>
+    </div>`;
+
+  /* ---- COMPETITION (duplicated from FC 2026 PICOS) ---- */
+  cmpOSA=Rf(78,88);const avgOSA=cmpOSA,avgOOS=+(100-avgOSA).toFixed(2);
+  h+=`<div class="page" data-p="competition">
+    <div class="page-head"><h2>Competition Analysis — Share of Shelf</h2><p>Duplicated from FC 2026 · PICOS. On-Shelf Availability (OSA), Out-of-Stock (OOS) and competitive Share-of-Shelf (SOS) vs key rivals.</p></div>
+    <div class="grid three">
+      <div class="panel"><h3>Average OSA (MSL) %</h3><div class="psub">On-shelf availability of must-stock list</div><div class="chart-box sm gauge-wrap"><canvas id="cmpOsa"></canvas><div style="margin-top:-140px;font-size:28px;font-weight:700;position:relative;z-index:2">${avgOSA}</div><div style="margin-top:100px;color:var(--muted);font-size:12px">Higher is better</div></div></div>
+      <div class="panel"><h3>Average OOS (MSL) %</h3><div class="psub">Out-of-stock rate</div><div class="chart-box sm gauge-wrap"><canvas id="cmpOos"></canvas><div style="margin-top:-140px;font-size:28px;font-weight:700;position:relative;z-index:2">${avgOOS}</div><div style="margin-top:100px;color:var(--muted);font-size:12px">Lower is better</div></div></div>
+      <div class="panel"><h3>Abbott vs Competition SOS</h3><div class="psub">Total Abbott share of shelf</div><div class="chart-box sm"><canvas id="cmpSplit"></canvas></div></div>
+    </div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="panel"><h3>Brand Share of Shelf %</h3><div class="psub">Abbott brands vs competitors</div><div class="chart-box"><canvas id="cmpBrand"></canvas></div></div>
+      <div class="panel"><h3>SKU SOS Performance</h3><div class="psub">Top SKUs by shelf share</div>
+        <table><thead><tr><th>#</th><th>SKU</th><th>Brand</th><th style="text-align:right">SOS %</th></tr></thead><tbody>
+        ${skuSOS.map((x,i)=>`<tr><td>${i+1}</td><td>${x.s}</td><td>${x.brand}</td><td style="text-align:right"><b>${x.v}%</b></td></tr>`).join('')}
+        </tbody></table></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><h3>Top 10 Accounts with Highest OOS (MSL)</h3><div class="psub">Priority outlets for availability intervention</div><div class="chart-box lg"><canvas id="cmpTopOos"></canvas></div></div>
+    </div>`;
+
+  /* ---- VPO ---- */
+  const avgSku=+(skuPerBrand.reduce((a,b)=>a+b.v,0)/skuPerBrand.length).toFixed(2);
+  h+=`<div class="page" data-p="vpo">
+    <div class="page-head"><h2>SKU per Order & Value Per Order (VPO)</h2><p>Driving VPO through SKU count, premium placement and optimised product mix. Vietnam benchmark 2.5 SKUs/order.</p></div>
+    <div class="grid kpis">
+     ${kpi('a','SKU per Order',avgSku,'Target ≥ 2.5')}
+     ${kpi('g','Avg Value per Order',money(R(3200,4100)*1000),'<span class="up">▲ vs LY</span>')}
+     ${kpi('','Avg Order Units',Rf(6,11),'Units per invoice')}
+     ${kpi('v','Lines per Customer',Rf(2.4,3.6),'Range of brands sold')}
+    </div>
+    <div class="grid two">
+      <div class="panel"><h3>SKU per Order by Brand</h3><div class="psub">Ensure · PediaSure · Similac · Glucerna</div><div class="chart-box sm"><canvas id="vpoSku"></canvas></div></div>
+      <div class="panel"><h3>VPO Trend — FY2026</h3><div class="psub">Average order value trajectory</div><div class="chart-box sm"><canvas id="vpoTrend"></canvas></div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><h3>Product Mix by Brand</h3><div class="psub">Share of order value across the Abbott portfolio</div><div class="chart-box sm"><canvas id="vpoMix"></canvas></div></div>
+    </div>`;
+
+  /* ---- STOCK ---- */
+  const oos=+(monthly.reduce((a,b)=>a+b.oos,0)/monthly.length).toFixed(1);
+  const merch=+(reps.reduce((a,b)=>a+b.merch,0)/(reps.length||1)).toFixed(1);
+  h+=`<div class="page" data-p="stock">
+    <div class="page-head"><h2>Stock, Inventory & Merchandising</h2><p>Every visit records the market situation — opening/closing stock, OOS, competition visibility and mandatory merchandising photos.</p></div>
+    <div class="grid kpis">
+     ${kpi('r','Out-of-Stock Rate',oos+'%','Lower is better')}
+     ${kpi('g','Merchandising Compliance',merch+'%','Target ≥ 90%')}
+     ${kpi('a','Stock Count Compliance',Rf(94,100)+'%','Target 100%')}
+     ${kpi('v','Display / Fill Level',Rf(72,90)+'%','Shelf presence')}
+    </div>
+    <div class="grid two">
+      <div class="panel"><h3>OOS Rate by Brand</h3><div class="psub">Availability gaps requiring replenishment</div><div class="chart-box sm"><canvas id="stOos"></canvas></div></div>
+      <div class="panel"><h3>Opening vs Closing Stock (units, 000s)</h3><div class="psub">Inventory movement by brand</div><div class="chart-box sm"><canvas id="stStock"></canvas></div></div>
+    </div>
+    <div class="panel" style="margin-top:16px"><h3>Merchandising Compliance by Province</h3><div class="psub">Shelf & display execution quality</div><div class="chart-box sm"><canvas id="stMerch"></canvas></div></div>
+    </div>`;
+
+  /* ---- SCORECARD ---- */
+  const rlist=[...reps].sort((a,b)=>b.sales/b.goal-a.sales/a.goal);
+  h+=`<div class="page" data-p="scorecard">
+    <div class="page-head"><h2>Rep Scorecards & Proposed Targets</h2><p>Individual transparency through rep-level dashboards, and the proposed Pakistan KPI scorecard with suggested targets.</p></div>
+    <div class="panel"><h3>Individual Rep Performance</h3><div class="psub">Journey-plan adherence, effective calls, CFT, penetration and sales vs goal</div>
+      <table><thead><tr><th>Rep</th><th>Code</th><th>Province</th><th style="text-align:right">Visits</th><th style="text-align:right">Eff. Call %</th><th style="text-align:right">CFT</th><th style="text-align:right">Penetration</th><th style="text-align:right">Sales vs Goal</th></tr></thead><tbody>
+      ${rlist.map(r=>{const a=(r.sales/r.goal*100);const cls=a>=100?'ok':a>=85?'warn':'bad';const ec=r.eff>=50?'ok':'bad';return `<tr>
+        <td><b>${r.name}</b></td><td>${r.code}</td><td>${r.prov}</td>
+        <td style="text-align:right">${r.visits}</td>
+        <td style="text-align:right"><span class="tag ${ec}">${r.eff}%</span></td>
+        <td style="text-align:right">${r.cft}m</td>
+        <td style="text-align:right">${r.pen}%</td>
+        <td style="text-align:right"><span class="tag ${cls}">${a.toFixed(0)}%</span></td></tr>`}).join('')}
+      </tbody></table></div>
+    <div class="panel" style="margin-top:16px"><h3>Proposed Scorecard — Pakistan</h3><div class="psub">Suggested KPI targets (deck slide 13)</div>
+      <div class="grid two"><table><tbody>
+        <tr><td>Daily Calls</td><td style="text-align:right"><span class="tag ok">25</span></td></tr>
+        <tr><td>Effective Call Rate</td><td style="text-align:right"><span class="tag ok">≥ 50%</span></td></tr>
+        <tr><td>Customer Facing Time</td><td style="text-align:right"><span class="tag ok">Category based</span></td></tr>
+        <tr><td>Numeric Outlet Coverage</td><td style="text-align:right"><span class="tag ok">≥ 90%</span></td></tr>
+        <tr><td>Outlet Penetration</td><td style="text-align:right"><span class="tag ok">≥ 80%</span></td></tr>
+        <tr><td>SKU per Order</td><td style="text-align:right"><span class="tag ok">≥ 2.5</span></td></tr>
+      </tbody></table><table><tbody>
+        <tr><td>Value Per Order</td><td style="text-align:right"><span class="tag ok">Growth vs LY</span></td></tr>
+        <tr><td>In-Plan Compliance</td><td style="text-align:right"><span class="tag ok">≥ 90%</span></td></tr>
+        <tr><td>GPS Compliance</td><td style="text-align:right"><span class="tag ok">100%</span></td></tr>
+        <tr><td>Merchandising Compliance</td><td style="text-align:right"><span class="tag ok">≥ 90%</span></td></tr>
+        <tr><td>Stock Count Compliance</td><td style="text-align:right"><span class="tag ok">100%</span></td></tr>
+        <tr><td>&nbsp;</td><td></td></tr>
+      </tbody></table></div></div>
+    </div>`;
+
+  P.innerHTML=h;
+  // restore active tab
+  document.querySelectorAll('.page').forEach(pg=>pg.classList.toggle('active',pg.dataset.p===activeTab));
+
+  buildCharts(pv);
+}
+
+function buildCharts(pv){
+  const provL=pv.map(p=>p.prov);
+  // OVERVIEW
+  if(document.getElementById('ovTrend')){
+    charts.ovTrend=new Chart(ovTrend,{data:{labels:MONTHS,datasets:[
+      {type:'bar',label:'Visits',data:monthly.map(m=>m.visits),backgroundColor:CO.ab,borderRadius:4,yAxisID:'y'},
+      {type:'line',label:'Effective Call %',data:monthly.map(m=>m.eff),borderColor:CO.sky,backgroundColor:CO.sky,tension:.35,yAxisID:'y1',pointRadius:3}
+    ]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:CO.muted}}},scales:{x:gridOpt,y:{...gridOpt,position:'left'},y1:{...gridOpt,position:'right',grid:{drawOnChartArea:false},min:0,max:100}}}});
+    charts.ovProv=new Chart(ovProv,{type:'bar',data:{labels:provL,datasets:[{data:pv.map(p=>p.visits),backgroundColor:CO.sky,borderRadius:4}]},options:{maintainAspectRatio:false,indexAxis:'y',plugins:noLeg,scales:{x:gridOpt,y:gridOpt}}});
+    const t={"A+":0,"A":0,"B":0,"C":0};pv.forEach(p=>Object.keys(t).forEach(k=>t[k]+=p.tiers[k]));
+    charts.ovTier=new Chart(ovTier,{type:'doughnut',data:{labels:Object.keys(t),datasets:[{data:Object.values(t),backgroundColor:[CO.ab,CO.sky,CO.violet,CO.grid]}]},options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{color:CO.muted}}}}});
+  }
+  // PLANNING
+  if(document.getElementById('plTier')){
+    const t={"A+":0,"A":0,"B":0,"C":0};pv.forEach(p=>Object.keys(t).forEach(k=>t[k]+=p.tiers[k]));
+    charts.plTier=new Chart(plTier,{type:'bar',data:{labels:Object.keys(t),datasets:[{data:Object.values(t),backgroundColor:[CO.ab,CO.sky,CO.violet,CO.teal],borderRadius:5}]},options:{maintainAspectRatio:false,plugins:noLeg,scales:{x:gridOpt,y:gridOpt}}});
+    charts.plInplan=new Chart(plInplan,{type:'bar',data:{labels:provL,datasets:[
+      {label:'In-Plan',data:pv.map(p=>p.inplan),backgroundColor:CO.green,borderRadius:3},
+      {label:'Out-of-Plan',data:pv.map(p=>p.outplan),backgroundColor:CO.red,borderRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:CO.muted}}},scales:{x:{...gridOpt,stacked:true},y:{...gridOpt,stacked:true}}}});
+  }
+  // GPS
+  if(document.getElementById('gpsCft')){
+    charts.gpsCft=new Chart(gpsCft,{type:'bar',data:{labels:['Key Outlets','Small Outlets','Overall'],datasets:[
+      {label:'Actual',data:[Rf(34,42),Rf(11,16),Rf(20,28)],backgroundColor:CO.ab,borderRadius:4},
+      {label:'Benchmark',data:[40,15,25],backgroundColor:CO.grid,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:CO.muted}}},scales:{x:gridOpt,y:gridOpt}}});
+    const g=+(fReps().reduce((a,b)=>a+b.gps,0)/(fReps().length||1)).toFixed(1);gauge('gpsGauge',g,100,CO.green);
+    charts.gpsTrend=new Chart(gpsTrend,{type:'line',data:{labels:MONTHS,datasets:[{data:monthly.map(m=>m.cft),borderColor:CO.sky,backgroundColor:'rgba(56,189,248,.12)',fill:true,tension:.35,pointRadius:3}]},options:{maintainAspectRatio:false,plugins:noLeg,scales:{x:gridOpt,y:gridOpt}}});
+  }
+  // CALLS
+  if(document.getElementById('clPvA')){
+    charts.clPvA=new Chart(clPvA,{type:'bar',data:{labels:MONTHS,datasets:[
+      {label:'Planned',data:monthly.map(m=>m.planned),backgroundColor:CO.grid,borderRadius:4},
+      {label:'Actual',data:monthly.map(m=>m.actual),backgroundColor:CO.ab,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:CO.muted}}},scales:{x:gridOpt,y:gridOpt}}});
+    const er=+(fReps().reduce((a,b)=>a+b.eff,0)/(fReps().length||1)).toFixed(1);gauge('clGauge',er,100,er>=50?CO.green:CO.amber);
+  }
+  // COVERAGE
+  if(document.getElementById('covFunnel')){
+    const u=pv.reduce((a,b)=>a+b.universe,0),c=pv.reduce((a,b)=>a+b.covered,0),o=pv.reduce((a,b)=>a+b.ordering,0);
+    charts.covFunnel=new Chart(covFunnel,{type:'bar',data:{labels:['Total Universe','Covered','Ordering'],datasets:[{data:[u,c,o],backgroundColor:[CO.grid,CO.sky,CO.green],borderRadius:5}]},options:{maintainAspectRatio:false,indexAxis:'y',plugins:noLeg,scales:{x:gridOpt,y:gridOpt}}});
+    charts.covProv=new Chart(covProv,{type:'bar',data:{labels:provL,datasets:[
+      {label:'Covered',data:pv.map(p=>p.covered),backgroundColor:CO.sky,borderRadius:3},
+      {label:'Ordering',data:pv.map(p=>p.ordering),backgroundColor:CO.green,borderRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:CO.muted}}},scales:{x:gridOpt,y:gridOpt}}});
+  }
+  // COMPETITION
+  if(document.getElementById('cmpBrand')){
+    gauge('cmpOsa',cmpOSA,100,CO.green);gauge('cmpOos',+(100-cmpOSA).toFixed(1),100,CO.red);
+    const abb=brandSOS.filter(b=>b.b.includes('Abbott')).reduce((a,b)=>a+b.v,0);
+    charts.cmpSplit=new Chart(cmpSplit,{type:'doughnut',data:{labels:['Abbott','Competition'],datasets:[{data:[+abb.toFixed(1),+(100-abb).toFixed(1)],backgroundColor:[CO.ab,CO.grid]}]},options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{color:CO.muted}}}}});
+    charts.cmpBrand=new Chart(cmpBrand,{type:'bar',data:{labels:brandSOS.map(b=>b.b),datasets:[{data:brandSOS.map(b=>b.v),backgroundColor:brandSOS.map(b=>b.b.includes('Abbott')?CO.ab:CO.violet),borderRadius:4}]},options:{maintainAspectRatio:false,indexAxis:'y',plugins:noLeg,scales:{x:gridOpt,y:gridOpt}}});
+    charts.cmpTopOos=new Chart(cmpTopOos,{type:'bar',data:{labels:topOOS.map(o=>o.acc),datasets:[{data:topOOS.map(o=>o.v),backgroundColor:CO.violet,borderRadius:3}]},options:{maintainAspectRatio:false,indexAxis:'y',plugins:noLeg,scales:{x:gridOpt,y:gridOpt}}});
+  }
+  // VPO
+  if(document.getElementById('vpoSku')){
+    charts.vpoSku=new Chart(vpoSku,{type:'bar',data:{labels:skuPerBrand.map(x=>x.b),datasets:[{data:skuPerBrand.map(x=>x.v),backgroundColor:CO.ab,borderRadius:5}]},options:{maintainAspectRatio:false,plugins:noLeg,scales:{x:gridOpt,y:{...gridOpt,suggestedMax:3.5}}}});
+    charts.vpoTrend=new Chart(vpoTrend,{type:'line',data:{labels:MONTHS,datasets:[{data:monthly.map(m=>m.vpo),borderColor:CO.green,backgroundColor:'rgba(74,222,128,.12)',fill:true,tension:.35,pointRadius:3}]},options:{maintainAspectRatio:false,plugins:noLeg,scales:{x:gridOpt,y:gridOpt}}});
+    charts.vpoMix=new Chart(vpoMix,{type:'doughnut',data:{labels:prodMix.map(x=>x.b),datasets:[{data:prodMix.map(x=>x.v),backgroundColor:[CO.ab,CO.sky,CO.violet,CO.teal]}]},options:{maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{color:CO.muted}}}}});
+  }
+  // STOCK
+  if(document.getElementById('stOos')){
+    charts.stOos=new Chart(stOos,{type:'bar',data:{labels:ABBOTT_BRANDS,datasets:[{data:ABBOTT_BRANDS.map(()=>Rf(6,19)),backgroundColor:CO.red,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:noLeg,scales:{x:gridOpt,y:gridOpt}}});
+    charts.stStock=new Chart(stStock,{type:'bar',data:{labels:ABBOTT_BRANDS,datasets:[
+      {label:'Opening',data:ABBOTT_BRANDS.map(()=>R(40,90)),backgroundColor:CO.sky,borderRadius:3},
+      {label:'Closing',data:ABBOTT_BRANDS.map(()=>R(20,60)),backgroundColor:CO.ab,borderRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:CO.muted}}},scales:{x:gridOpt,y:gridOpt}}});
+    charts.stMerch=new Chart(stMerch,{type:'bar',data:{labels:pv.map(p=>p.prov),datasets:[{data:pv.map(()=>Rf(78,98)),backgroundColor:CO.green,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:noLeg,scales:{x:gridOpt,y:{...gridOpt,suggestedMax:100}}}});
+  }
+}
+
+/* ============ NAV / FILTERS ============ */
+let activeTab="overview";
+const tabsEl=document.getElementById('tabs');
+TABS.forEach(t=>{const d=document.createElement('div');d.className='tab'+(t.id==='overview'?' active':'');d.textContent=t.name;d.onclick=()=>{activeTab=t.id;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));d.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.p===t.id));window.scrollTo({top:0,behavior:'smooth'});};tabsEl.appendChild(d);});
+
+function opt(el,arr,all='All'){el.innerHTML=`<option>${all}</option>`+arr.map(a=>`<option>${a}</option>`).join('');}
+opt(fProvince,PROVINCES);opt(fCity,[]);opt(fDist,DISTRIBUTORS);opt(fChannel,CHANNELS);opt(fMonth,MONTHS);
+fProvince.onchange=()=>{state.prov=fProvince.value;const cities=state.prov==="All"?[]:PROV[state.prov];opt(fCity,cities);state.city="All";render();};
+fCity.onchange=()=>{state.city=fCity.value;render();};
+fDist.onchange=()=>{state.dist=fDist.value;render();};
+fChannel.onchange=()=>{state.channel=fChannel.value;render();};
+fMonth.onchange=()=>{state.month=fMonth.value;render();};
+document.getElementById('reset').onclick=()=>{state.prov=state.city=state.dist=state.channel=state.month="All";fProvince.value="All";opt(fCity,[]);fDist.value="All";fChannel.value="All";fMonth.value="All";render();};
+
+render();
+</script>
+</body>
+</html>
